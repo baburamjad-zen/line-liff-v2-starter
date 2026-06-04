@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<script src="https://static.line-scdn.net/liff/edge/2.1/sdk.js"></script>
+
+<form id="liffForm">
+  <label>店舗
+    <select name="preferred_store" required>
+      <option value="">選択してください</option>
+      <option value="shibuya">渋谷（内部値: shibuya）</option>
+      <option value="shinjuku">新宿（内部値: shinjuku）</option>
+    </select>
+  </label>
+  <label>メッセージ
+    <textarea name="message"></textarea>
+  </label>
+  <button type="submit">送信</button>
+</form>
+<script src="/index.js"></script>

@@ -2,4 +2,7 @@
 /node_modules
 .DS_Store
 /dist
+.netlify.env
+
+# Local Netlify folder
 .netlify

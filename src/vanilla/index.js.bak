@@ -1,0 +1,37 @@
+const LIFF_ID = 'YOUR_LIFF_ID_HERE';
+
+async function initLiff() {
+  await liff.init({ liffId: LIFF_ID });
+}
+initLiff();
+
+document.getElementById('liffForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+
+  let profile = {};
+  try {
+    profile = await liff.getProfile(); // profile 権限が必要
+  } catch (err) {
+    console.warn('プロフィール取得エラー', err);
+  }
+
+  const payload = {
+    lineUserId: profile.userId || null,
+    lineDisplayName: profile.displayName || null,
+    answers: data
+  };
+
+  const resp = await fetch('/.netlify/functions/submit-form', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+
+  if (resp.ok) {
+    alert('送信しました。ありがとうございます！');
+  } else {
+    const text = await resp.text();
+    alert('送信に失敗しました: ' + text);
+  }
+});

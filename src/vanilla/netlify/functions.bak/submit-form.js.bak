@@ -1,0 +1,59 @@
+// netlify/functions/submit-form.js
+exports.handler = async function(event, context) {
+  if (event.httpMethod !== 'POST') {
+    return { statusCode: 405, body: 'Method Not Allowed' };
+  }
+
+  try {
+    const body = JSON.parse(event.body);
+    const { lineUserId, lineDisplayName, answers } = body;
+
+    // 環境変数（Netlify の Site settings で設定）
+    const subdomain = process.env.ZENDESK_SUBDOMAIN;
+    const zendeskEmail = process.env.ZENDESK_EMAIL;
+    const zendeskToken = process.env.ZENDESK_API_TOKEN;
+    const customFieldId = Number(process.env.ZENDESK_CUSTOM_FIELD_ID);
+
+    if (!subdomain || !zendeskEmail || !zendeskToken || !customFieldId) {
+      return { statusCode: 500, body: 'Missing environment variables' };
+    }
+
+    const ticketPayload = {
+      ticket: {
+        subject: `LINE フォーム: ${lineDisplayName || 'LINE user'}`,
+        comment: { body: `Answers: ${JSON.stringify(answers, null, 2)}\nLINE ID: ${lineUserId}` },
+        requester: {
+          name: lineDisplayName || 'LINE user',
+          email: process.env.DEFAULT_REQUESTER_EMAIL || `line_${lineUserId || Date.now()}@example.com`
+        },
+        custom_fields: [
+          { id: customFieldId, value: answers.preferred_store || '' }
+        ]
+      }
+    };
+
+    const auth = Buffer.from(`${zendeskEmail}/token:${zendeskToken}`).toString('base64');
+    const url = `https://${subdomain}.zendesk.com/api/v2/tickets.json`;
+
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Basic ${auth}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(ticketPayload)
+    });
+
+    if (!resp.ok) {
+      const txt = await resp.text();
+      console.error('Zendesk API error', resp.status, txt);
+      return { statusCode: 502, body: `Zendesk API error: ${txt}` };
+    }
+
+    const result = await resp.json();
+    return { statusCode: 200, body: JSON.stringify({ ok: true, ticket: result.ticket }) };
+  } catch (err) {
+    console.error(err);
+    return { statusCode: 500, body: `Server error: ${err.message}` };
+  }
+};

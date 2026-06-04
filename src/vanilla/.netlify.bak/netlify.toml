@@ -1,0 +1,33 @@
+plugins = []
+headers = []
+redirects = []
+
+[template]
+
+[template.environment]
+LIFF_ID = "Your LIFF ID which is aquired from LINE Dev Center"
+
+[functions]
+
+[functions."*"]
+
+[build]
+publish = "/Users/babur.amjad/line-liff-v2-starter/src/vanilla/dist"
+publishOrigin = "config"
+commandOrigin = "config"
+base = "/Users/babur.amjad/line-liff-v2-starter/src/vanilla"
+command = "yarn install && yarn build"
+
+[build.environment]
+
+[build.processing]
+
+[build.processing.css]
+
+[build.processing.html]
+
+[build.processing.images]
+
+[build.processing.js]
+
+[build.services]
